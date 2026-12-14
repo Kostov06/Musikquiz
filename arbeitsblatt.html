@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbeitsblatt – Musikquiz im WS 26/27</title>
+<style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#111}
+body{font:10.5pt/1.3 Inter,"DejaVu Sans",Arial,sans-serif}
+.page{width:186mm;height:272mm;display:flex;flex-direction:column;page-break-after:always;break-after:page;overflow:hidden}
+.page:last-child{page-break-after:auto;break-after:auto}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8mm;padding-bottom:2.5mm;border-bottom:.4mm solid #111}
+header b{font-size:12pt}
+header span{color:#555;font-size:9.5pt}
+.team{display:flex;align-items:flex-end;gap:3mm;margin:5mm 0 6mm;font-weight:700;font-size:11pt}
+.team i{flex:1;border-bottom:.3mm solid #111;height:9mm}
+.small-team{display:flex;align-items:flex-end;gap:2mm;font-size:9.5pt;color:#111;font-weight:700}
+.small-team i{width:55mm;border-bottom:.3mm solid #111;height:6mm}
+h2{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 1.5mm;font-size:12pt}
+h2 small{font-size:9.5pt;font-weight:400;color:#555}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:6mm}
+th{font-size:8.5pt;font-weight:400;color:#666;text-align:left;padding:0 0 1mm 2mm}
+td{height:10.2mm;border-bottom:.25mm solid #999;padding:0 2mm;vertical-align:bottom}
+td:first-child{width:9mm;font-weight:700;padding:0;vertical-align:middle;text-align:center}
+th:first-child{width:9mm}
+td+td{border-left:.25mm solid #ccc}
+.xwrap{display:flex;gap:7mm;align-items:flex-start;margin-top:2mm}
+.xw{display:grid;flex:none;grid-template-columns:repeat(11,10.4mm);grid-template-rows:repeat(18,10.4mm)}
+.xc{position:relative;border:.3mm solid #111;margin:-.15mm;background:#fff}
+.xc i{position:absolute;left:.6mm;top:.3mm;font-style:normal;font-size:6.5pt;line-height:1}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:2.6mm;font-size:10pt}
+ol li{display:grid;grid-template-columns:9mm 1fr}
+ol b{white-space:nowrap}
+.hint{margin-top:4mm;font-size:8.5pt;color:#666}
+</style>
+</head>
+<body>
+
+<section class="page">
+  <header><b>AMB Ingvaeonia · Musikquiz im WS 26/27</b><span>Arbeitsblatt</span></header>
+  <div class="team">Teamname:<i></i></div>
+
+  <h2>Kategorie 1 – Songintros <small>Punkte: ________</small></h2>
+  <table id="t1"><thead><tr><th></th><th>Titel</th><th>Künstler</th></tr></thead><tbody></tbody></table>
+
+  <h2>Kategorie 2 – Emoji-Songs <small>Punkte: ________</small></h2>
+  <table id="t2"><thead><tr><th></th><th>Titel</th><th>Künstler</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section class="page">
+  <header><b>AMB Ingvaeonia · Musikquiz im WS 26/27</b><div class="small-team">Teamname:<i></i></div></header>
+  <h2 style="margin-top:5mm">Kategorie 3 – Kreuzworträtsel <small>Punkte: ________</small></h2>
+  <div class="xwrap">
+    <div class="xw" id="xw"></div>
+    <div>
+      <ol id="q"></ol>
+      <p class="hint">→ waagerecht &nbsp; ↓ senkrecht</p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const XW=[
+  {n:1,d:'v',r:0,c:5,len:9,q:'Welches Land gewann den diesjährigen ESC?'},
+  {n:2,d:'v',r:3,c:10,len:9,q:'Welcher Komponist komponierte die Melodie der Europahymne (Nachname)?'},
+  {n:3,d:'v',r:9,c:6,len:9,q:'Welches Festival wurde 1969 zum Symbol der Hippie-Bewegung?'},
+  {n:4,d:'v',r:7,c:3,len:8,q:'Welcher (nicht an Corona) verstorbene Rockmusiker biss einer Fledermaus den Kopf ab (Nachname)?'},
+  {n:5,d:'h',r:2,c:3,len:7,q:'Welcher Sänger war ursprünglich Schlagzeuger bei Genesis (Nachname)?'},
+  {n:6,d:'h',r:13,c:1,len:4,q:'Wie viele Linien hat ein Notensystem?'},
+  {n:7,d:'h',r:6,c:7,len:4,q:'Wie viele Halbtonschritte liegen zwischen D und H?'},
+  {n:8,d:'v',r:13,c:8,len:5,q:'Ein einzelnes ♭-Vorzeichen in der Tonartvorzeichnung deutet auf D-Moll hin, oder auf … ?'},
+  {n:9,d:'h',r:10,c:0,len:8,q:'Welches Instrument gehört zur Familie der Holzbläser, obwohl es aus Metall/Messing besteht?'},
+  {n:10,d:'h',r:7,c:2,len:5,q:'Aus welchem Land stammte der Komponist Chopin?'},
+  {n:11,d:'h',r:4,c:3,len:8,q:'Welches Instrument wird auch als Viola bezeichnet?'},
+  {n:12,d:'h',r:17,c:3,len:8,q:'Wie heißt das kleine Plastikplättchen, das Gitarristen nutzen können, um die Saiten anzuschlagen?'}
+];
+const rows=n=>Array.from({length:n},(_,i)=>`<tr><td>${i+1}</td><td></td><td></td></tr>`).join('');
+document.querySelector('#t1 tbody').innerHTML=rows(10);
+document.querySelector('#t2 tbody').innerHTML=rows(10);
+const cells=new Map();
+XW.forEach(w=>{for(let i=0;i<w.len;i++){const r=w.d==='v'?w.r+i:w.r,c=w.d==='v'?w.c:w.c+i,k=r+','+c;if(!cells.has(k))cells.set(k,{r,c,n:''})}});
+XW.forEach(w=>{cells.get(w.r+','+w.c).n=w.n});
+document.getElementById('xw').innerHTML=[...cells.values()].map(x=>`<div class="xc" style="grid-area:${x.r+1}/${x.c+1}">${x.n?`<i>${x.n}</i>`:''}</div>`).join('');
+document.getElementById('q').innerHTML=XW.map(w=>`<li><b>${w.n} ${w.d==='h'?'→':'↓'}</b><span>${w.q}</span></li>`).join('');
+}
+</script>
+</body>
+</html>

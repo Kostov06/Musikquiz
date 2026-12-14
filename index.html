@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Musikquiz</title>
-<meta name="claude:search" content="Ein Musikquiz zum Präsentieren im Look eines alten Arcade-Automaten: Röhrenbildschirm mit Scanlines, pixelige Schallplatten, ein Plattenspieler und 8-Bit-Soundeffekte. Mit Enter geht es Schritt für Schritt durch Begrüßung, Spielregeln und die Runde Songintros, danach werden die zehn Songs einzeln aufgelöst. Wie eine Quizshow-Präsentation, nur als Retro-Videospiel.">
+<title>Musikquiz im WS 26/27</title>
+<meta name="claude:search" content="Das Musikquiz im WS 26/27 der AMB Ingvaeonia als Präsentation im Look eines alten Arcade-Automaten: Röhrenbildschirm mit Scanlines, pixelige Schallplatten, ein Plattenspieler und 8-Bit-Soundeffekte. Mit Enter geht es durch Begrüßung, Spielregeln und drei Runden (Songintros, Songs aus Apple-Emojis, Kreuzworträtsel), danach wird alles Song für Song und Wort für Wort aufgelöst. Wie eine Quizshow-Präsentation, nur als Retro-Videospiel.">
 <style>
 :root{color-scheme:dark;--cab:#a3192e;--cab2:#5e0c1a;--k:#14101c;--chrome:#d7d9e0;--y:#ffd23f;--r:#ff4d5e;--c:#43d9e8;--g:#7be35b;--p:#ff7ac8;--o:#ff9a3c;--ink:#f4efe2;--dim:#8d88a8;--px:"Press Start 2P",ui-monospace,monospace;--vt:"VT323",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
@@ -93,6 +93,7 @@ canvas,.spr{image-rendering:pixelated;display:block}
 .score b{font-size:6cqmin;color:var(--y)}
 .score span{font-size:max(15px,3.5cqmin);line-height:1}
 .tip{font-size:max(16px,3.9cqmin);color:var(--p)}
+.tip+.tip{color:var(--c);margin-top:-2cqh}
 
 /* ---------- Plattenspieler ---------- */
 .s-play{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5cqw;align-items:center}
@@ -104,17 +105,32 @@ canvas,.spr{image-rendering:pixelated;display:block}
 .eq{display:flex;align-items:flex-end;gap:.9cqmin;height:13cqh}
 .eq i{flex:1;height:100%;background:linear-gradient(to top,var(--g) 0 55%,var(--y) 55% 80%,var(--r) 80%);-webkit-mask:repeating-linear-gradient(to top,#000 0 1.5cqh,#0000 0 2.2cqh);mask:repeating-linear-gradient(to top,#000 0 1.5cqh,#0000 0 2.2cqh);animation:eq var(--d) steps(4) infinite alternate;animation-delay:var(--dl)}
 @keyframes eq{from{clip-path:inset(var(--lo) 0 0 0)}to{clip-path:inset(var(--hi) 0 0 0)}}
-.slots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.8cqmin}
-.slots i{font-style:normal;font-family:var(--px);font-size:clamp(7px,1.5cqmin,15px);text-align:center;padding:1.3cqh 0;box-shadow:inset 0 0 0 2px #ffffff30;color:var(--dim)}
-.slots i.done{background:var(--c);color:var(--k);box-shadow:none}
-.slots i.now{box-shadow:inset 0 0 0 max(2px,.4cqmin) var(--y);color:var(--y);animation:blink .8s steps(1) infinite}
+
+/* ---------- Emoji-Songs ---------- */
+.s-emo{justify-items:center;align-content:center}
+.bub{position:relative;display:grid;place-items:center;background:#d9fdd3;color:#111b21;padding:5cqh 4cqw 7cqh;box-shadow:0 0 0 max(3px,.6cqmin) var(--k),1.4cqmin 1.4cqmin 0 max(3px,.6cqmin) #000}
+.bub::after{content:"";position:absolute;left:100%;top:0;width:3.4cqmin;height:3.4cqmin;background:#d9fdd3;clip-path:polygon(0 0,100% 0,0 100%)}
+.s-emo.on .bub{animation:pop .35s steps(4) both .15s}
+.em{display:grid;justify-items:start;line-height:1}
+.ln{display:flex;align-items:center;min-height:1.12em}
+.e{display:block;flex:none;width:1em;height:1em;margin:0 .04em;object-fit:contain}
+.et{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:.86em;line-height:1.16;text-align:center}
+.sp{display:block;flex:none;width:.3em}
+.s-emo.on .e{animation:pop .3s steps(4) both;animation-delay:calc(var(--j)*140ms + .4s)}
+.eno{position:absolute;left:0;top:0;transform:translate(-35%,-50%);font-family:var(--px);font-size:clamp(10px,3.2cqmin,32px);background:var(--k);color:var(--y);padding:.5em .6em;box-shadow:0 0 0 max(2px,.4cqmin) var(--y)}
+.meta{position:absolute;right:2cqw;bottom:1.8cqh;display:flex;align-items:center;gap:.6em;font-family:var(--px);font-size:clamp(8px,1.5cqmin,15px);color:#667781}
+.meta .spr{height:1em;width:auto}
+.s-erev .bub{padding:4.5cqh 3cqw 6.5cqh;justify-self:center}
+.s-erev .eno{font-size:clamp(9px,2.4cqmin,24px)}
+.ei{height:1.1em;width:1.1em;object-fit:contain;display:inline-block;vertical-align:-.2em;margin-left:.08em}
+.emi{grid-column:3;justify-self:end;white-space:nowrap}
 
 /* ---------- Auflösung ---------- */
-.s-ri{justify-items:center;text-align:center;gap:4.5cqh}
-.minis{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1.6cqw;width:100%}
-.minis div{display:grid;gap:1.4cqh;justify-items:center;animation:pop .35s steps(4) both;animation-delay:calc(var(--i)*80ms + .3s)}
-.minis .rec{width:100%;max-width:15cqh}
-.minis span{font-family:var(--px);font-size:clamp(8px,1.6cqmin,16px);color:var(--dim)}
+.s-ri,.s-div{justify-items:center;text-align:center;gap:4.5cqh}
+.s-ri .score{width:min(80cqw,900px)}
+.s-ri .score div{animation:pop .35s steps(4) both;animation-delay:calc(var(--i)*150ms + .5s)}
+.s-div .rec{width:min(30cqh,22cqw);filter:drop-shadow(1.2cqmin 1.2cqmin 0 #000)}
+.hd2{font-family:var(--px);font-size:4cqmin;color:var(--c)}
 .s-rev{grid-template-columns:auto minmax(0,1fr);gap:4cqw;align-items:center}
 .disc{position:relative;height:min(60cqh,29cqw);aspect-ratio:1.55}
 .disc .rec{position:absolute;top:4%;left:4%;height:92%;width:auto;aspect-ratio:1;z-index:1;transition:transform .9s steps(10)}
@@ -132,14 +148,31 @@ canvas,.spr{image-rendering:pixelated;display:block}
 .chips span{font-family:var(--px);font-size:clamp(8px,1.6cqmin,16px);padding:.75em .9em;color:var(--g);box-shadow:inset 0 0 0 2px currentColor}
 .chips .yr{color:var(--o)}
 
+/* ---------- Kreuzworträtsel ---------- */
+.s-xw{grid-template-columns:auto minmax(0,1fr);gap:5cqw;align-items:center}
+.xw{--cs:min(calc(80cqh / var(--R)),calc(36cqw / var(--C)));display:grid;grid-template-columns:repeat(var(--C),var(--cs));grid-template-rows:repeat(var(--R),var(--cs));filter:drop-shadow(1cqmin 1cqmin 0 #000)}
+.xc{position:relative;display:grid;place-items:center;background:var(--ink);color:var(--k);box-shadow:0 0 0 1.5px var(--k)}
+.xc i{position:absolute;left:.15em;top:.1em;font-style:normal;font-family:var(--px);font-size:calc(var(--cs) * .26);line-height:1;color:#5a5470}
+.xc b{font-size:calc(var(--cs) * .5);line-height:1}
+.xc.hot{background:var(--y)}
+.xc.pop b{animation:pop .3s steps(4) both;animation-delay:calc(var(--j) * 90ms)}
+.xp{display:grid;gap:2.4cqh;align-content:center}
+.xq{min-height:2.3em}
+.xa{font-family:var(--px);font-size:6cqmin;line-height:1.2;color:var(--y);text-shadow:.08em .08em 0 var(--r);min-height:1.2em}
+.xl{list-style:none;margin:1cqh 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4cqh 2cqw}
+.xl li{font-size:max(15px,3.4cqmin);line-height:1;color:var(--dim);white-space:nowrap}
+.xl .no{font-family:var(--px);font-size:.6em}
+.xl li.done{color:var(--c)}.xl li.done .no{color:var(--y)}
+.xl li.now{color:var(--y)}
+
 /* ---------- Tracklist ---------- */
 .s-tl{grid-template-rows:auto auto;gap:5cqh;align-content:center}
 .tl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:2.4cqh 5cqw;align-content:center}
 .tl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.3cqh 1.8cqw;align-items:baseline;animation:pop .35s steps(4) both;animation-delay:calc(var(--i)*90ms + .3s)}
 .tl .no{font-family:var(--px);font-size:clamp(9px,2cqmin,20px);color:var(--y)}
 .tl .t{font-size:max(17px,4.3cqmin);line-height:1}
-.tl .yr{font-size:max(15px,3.3cqmin);color:var(--o)}
-.tl .a{grid-column:2/4;font-size:max(15px,3.5cqmin);line-height:1;color:var(--c)}
+.tl .yr{justify-self:end;font-size:max(15px,3.3cqmin);color:var(--o)}
+.tl .a{grid-column:2;font-size:max(15px,3.5cqmin);line-height:1;color:var(--c)}
 
 /* ---------- Ende ---------- */
 .s-end{justify-items:center;text-align:center;gap:5cqh}
@@ -150,13 +183,15 @@ canvas,.spr{image-rendering:pixelated;display:block}
 
 /* ---------- Hochformat ---------- */
 @container (orientation:portrait){
-  .s-start,.s-lvl,.s-play,.s-rev{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:3cqh}
+  .s-start,.s-lvl,.s-play,.s-rev,.s-erev{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:3cqh}
   .s-start .rec{width:34cqh}.lv .rec{width:22cqh}.tt{max-height:30cqh}
   .rules{grid-template-columns:minmax(0,1fr)}
   .tl{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}
-  .minis{grid-template-columns:repeat(5,minmax(0,1fr))}
   .disc{height:auto;width:min(100%,60cqh)}
   .chips,.trk{justify-content:center}
+  .s-xw{grid-template-columns:minmax(0,1fr);justify-items:center;gap:3cqh}
+  .xw{--cs:min(calc(46cqh / var(--R)),calc(80cqw / var(--C)))}
+  .xl{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -206,17 +241,46 @@ const SONGS=[
   {t:"Goodbye Yellow Brick Road",a:"Elton John",y:1973,c:["#ffd23f","#7be35b"]},
   {t:"Crazy",a:"Gnarls Barkley",y:2006,c:["#ff7ac8","#ffd23f"]}
 ];
+/* e: Emojis genau wie eingegeben – Leerzeichen und Zeilenumbrüche (\n) bleiben erhalten.
+   Bilder liegen im Ordner emoji/ (Apple-Emojis, 160 px). */
+const EMOJIS=[
+  {e:"🍒🍒💃🏽",t:"Cheri Cheri Lady",a:"Modern Talking",y:1985},
+  {e:"🏠🌅",t:"House of the Rising Sun",a:"The Animals",y:1964},
+  {e:"🍬😴💭",t:"Sweet Dreams (Are Made of This)",a:"Eurythmics",y:1983},
+  {e:"🏅🏇",t:"Goldener Reiter",a:"Joachim Witt",y:1980},
+  {e:"🇺🇸🤰➡️👶🏻🇺🇸",t:"Born in the U.S.A.",a:"Bruce Springsteen",y:1984},
+  {e:"🤬☝️❤️🫵",t:"Verdammt, ich lieb' dich",a:"Matthias Reim",y:1990},
+  {e:"◼️🔙",t:"Back to Black",a:"Amy Winehouse",y:2006},
+  {e:"👉👌\n🔥🔥",t:"Sex on Fire",a:"Kings of Leon",y:2008},
+  {e:"🥇 💸💸  🥈  🥉",t:"The Winner Takes It All",a:"ABBA",y:1980},
+  {e:"     🫳\n🔥🌡️♨️",t:"Drop It Like It's Hot",a:"Snoop Dogg feat. Pharrell",y:2004}
+];
+/* Kreuzworträtsel: d = h (waagerecht) / v (senkrecht), r/c = Startfeld (Zeile/Spalte, ab 0) */
+const XW={rows:18,cols:11,words:[
+  {n:1,d:'v',r:0,c:5,a:'BULGARIEN',q:'Welches Land gewann den diesjährigen ESC?'},
+  {n:2,d:'v',r:3,c:10,a:'BEETHOVEN',q:'Welcher Komponist komponierte die Melodie der Europahymne (Nachname)?'},
+  {n:3,d:'v',r:9,c:6,a:'WOODSTOCK',q:'Welches Festival wurde 1969 zum Symbol der Hippie-Bewegung?'},
+  {n:4,d:'v',r:7,c:3,a:'OSBOURNE',q:'Welcher (nicht an Corona) verstorbene Rockmusiker biss einer Fledermaus den Kopf ab (Nachname)?'},
+  {n:5,d:'h',r:2,c:3,a:'COLLINS',q:'Welcher Sänger war ursprünglich Schlagzeuger bei Genesis (Nachname)?'},
+  {n:6,d:'h',r:13,c:1,a:'FÜNF',q:'Wie viele Linien hat ein Notensystem?'},
+  {n:7,d:'h',r:6,c:7,a:'ACHT',q:'Wie viele Halbtonschritte liegen zwischen D und H?'},
+  {n:8,d:'v',r:13,c:8,a:'F-DUR',q:'Ein einzelnes ♭-Vorzeichen in der Tonartvorzeichnung deutet auf D-Moll hin, oder auf … ?'},
+  {n:9,d:'h',r:10,c:0,a:'SAXOPHON',q:'Welches Instrument gehört zur Familie der Holzbläser, obwohl es aus Metall/Messing besteht?'},
+  {n:10,d:'h',r:7,c:2,a:'POLEN',q:'Aus welchem Land stammte der Komponist Chopin?'},
+  {n:11,d:'h',r:4,c:3,a:'BRATSCHE',q:'Welches Instrument wird auch als Viola bezeichnet?'},
+  {n:12,d:'h',r:17,c:3,a:'PLEKTRUM',q:'Wie heißt das kleine Plastikplättchen, das Gitarristen nutzen können, um die Saiten anzuschlagen?'}
+]};
 const RULES=[
   {i:'team',h:'Teams',t:'Bildet 2er- oder 3er-Teams.'},
-  {i:'tag',h:'Teamname',t:'Jedes Team braucht einen Namen. Je musikalischer, desto besser.'},
+  {i:'tag',h:'Teamname',t:'Jedes Team braucht einen Namen. Das Team mit dem coolsten Namen bekommt von uns einen Punkt.'},
   {i:'nophone',h:'Handyverbot',t:'Kein Handy, kein Shazam, keine Smartwatch – egal in welcher Ausführung. Wer erwischt wird, kassiert Punktabzug.'},
   {i:'star',h:'Punkte',t:'Wie viele Punkte es gibt, hängt von der Kategorie ab. Wir erklären es vor jeder Runde.'},
   {i:'paper',h:'Antworten',t:'Alles wird aufgeschrieben. Rechtschreibung ist egal, solange man erkennt, was gemeint ist.'},
-  {i:'crown',h:'Quizmaster',t:'Die Quizmaster haben immer recht. Bestechung mit Snacks wird wohlwollend geprüft.'}
+  {i:'crown',h:'Quizmaster',t:'Die Quizmaster haben immer recht.'}
 ];
 
 /* ---------- Pixel-Sprites ---------- */
-const PAL={k:'#14101c',w:'#ffffff',y:'#ffd23f',r:'#ff4d5e',c:'#43d9e8',p:'#ff7ac8',g:'#7be35b',s:'#f2b98b',d:'#5a5470',o:'#ff9a3c'};
+const PAL={k:'#14101c',w:'#ffffff',y:'#ffd23f',r:'#ff4d5e',c:'#43d9e8',p:'#ff7ac8',g:'#7be35b',s:'#f2b98b',d:'#5a5470',o:'#ff9a3c',b:'#53bdeb'};
 const SPR={
   team:["............",".kkk...kkk..","ksssk.ksssk.","ksssk.ksssk.",".kkk...kkk..","kccck.kpppk.","kccck.kpppk.","kccck.kpppk.",".kkk...kkk..",".k.k...k.k..",".k.k...k.k..","............"],
   tag:["............",".kkkkkkkkkk.",".krrrrrrrrk.",".krrrrrrrrk.",".kwwwwwwwwk.",".kwkkwkwkwk.",".kwwkkwkkwk.",".kwwwwwwwwk.",".krrrrrrrrk.",".kkkkkkkkkk.","............","............"],
@@ -225,7 +289,8 @@ const SPR={
   paper:["............",".kkkkkkkkk..",".kwwwwwwwk..",".kwccccwwk..",".kwwwwwwwk..",".kwcccccwk..",".kwwwwwwwk..",".kwccccwwk..",".kwwwwwwwk..",".kwcccwwwk..",".kwwwwwwwk..",".kkkkkkkkk.."],
   crown:["............","............","k....kk....k","kk..kyyk..kk","kyk.kyyk.kyk","kyykyyyykyyk","kyyyyyyyyyyk","kyyryyyycyyk","kyyyyyyyyyyk","kkkkkkkkkkkk","............","............"],
   note:["...yyyyyy","...yyyyyy","...y....y","...y....y","...y....y",".yyy..yyy","yyyy.yyyy","yyyy.yyyy",".yy...yy."],
-  right:["w.....","ww....","www...","wwww..","www...","ww....","w....."]
+  right:["w.....","ww....","www...","wwww..","www...","ww....","w....."],
+  ticks:["......b...b",".....b...b.","b...b...b..",".b.b.b.b...","..b...b...."]
 };
 SPR.nophone=SPR.phone.map((row,y)=>[...row].map((ch,x)=>(x===y||x===y+1||x===11-y||x===10-y)?'r':ch).join(''));
 SPR.left=SPR.right.map(r=>[...r].reverse().join(''));
@@ -242,6 +307,28 @@ const rec=(c,s=48)=>`<canvas class="rec" width="${s}" height="${s}" data-a="${c[
 const letters=t=>{let i=0;return t.split(' ').map(w=>`<span class="w">${[...w].map(ch=>`<span style="--i:${i++}">${ch}</span>`).join('')}</span>`).join(' ')};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPD=reduce?0:3.4;
+
+/* ---------- Apple-Emojis ---------- */
+const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter('de',{granularity:'grapheme'}):null;
+const graphemes=s=>seg?[...seg.segment(s)].map(x=>x.segment):Array.from(s);
+const ekey=g=>[...g].map(c=>c.codePointAt(0)).filter(c=>c!==0xfe0f).map(c=>c.toString(16)).join('-');
+const eimg=(g,cls,k=0)=>`<img class="${cls}" src="emoji/${ekey(g)}.png" alt="${g}" data-g="${g}" style="--j:${k}">`;
+function emo(str){
+  let k=0,w=0;const lines=str.split('\n');
+  const html=lines.map(l=>{
+    let lw=0;
+    const parts=graphemes(l).map(g=>{if(g===' '){lw+=.3;return '<i class="sp"></i>'}lw+=1.08;return eimg(g,'e',k++)});
+    w=Math.max(w,lw);
+    return `<span class="ln">${parts.join('')}</span>`;
+  }).join('');
+  return {html,w,h:lines.length};
+}
+const emoInline=str=>graphemes(str).filter(g=>g.trim()).map(g=>eimg(g,'ei')).join('');
+const bubble=(g,i,big)=>{
+  const e=emo(g.e);
+  const fs=big?`min(${(54/e.h).toFixed(1)}cqh,${(72/e.w).toFixed(1)}cqw,44cqh)`:`min(${(40/e.h).toFixed(1)}cqh,${(36/e.w).toFixed(1)}cqw,24cqh)`;
+  return `<div class="bub"><span class="eno">${pad(i+1)}</span><div class="em" style="font-size:${fs}">${e.html}</div><span class="meta">Song ${pad(i+1)} ${spr('ticks')}</span></div>`;
+};
 
 /* ---------- 8-Bit-Sound ---------- */
 let AC=null,muted=false;
@@ -267,6 +354,7 @@ const SFX={
   coin:()=>{tone(988,.08);tone(1319,.35,{at:.08})},
   power:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.08,{at:i*.05})),
   needle:()=>{noise(.18,.06);tone(90,.18,{type:'triangle',v:.12})},
+  msg:()=>{tone(740,.06,{type:'sine',v:.12});tone(1175,.12,{at:.06,type:'sine',v:.1})},
   tick:()=>tone(1500+Math.random()*400,.018,{v:.02}),
   reveal:()=>{[392,523,659,784].forEach((f,i)=>tone(f,.1,{at:i*.07}));tone(1047,.45,{at:.3,v:.06});tone(523,.45,{at:.3,type:'triangle',v:.08})},
   fanfare:()=>{let t=0;[[523,.12],[659,.12],[784,.12],[1047,.24],[784,.12],[1047,.55]].forEach(([f,d])=>{tone(f,d*.9,{at:t});tone(f/2,d*.9,{at:t,type:'triangle',v:.07});t+=d})}
@@ -286,16 +374,93 @@ function typeOut(el,txt,delay,done){
 }
 
 /* =========================================================
-   FOLIEN
+   FOLIEN-BAUSTEINE
    ========================================================= */
 const hL=$('#hL'),hR=$('#hR');
+const SCORE=[['1','Punkt pro Titel'],['½','Punkt pro Künstler'],['15','Punkte maximal']];
+const level=(n,name,txt,c,tips,boxes=SCORE)=>({cls:'s-lvl',hud:`Level ${n} · ${name}`,html:`
+  <div class="lv">
+    <p class="kick">Kategorie ${n}</p>
+    <h2 class="lvno">Level ${n}</h2>
+    ${rec(c,56)}
+  </div>
+  <div class="lr">
+    <h3>${name}</h3>
+    <p class="body">${txt}</p>
+    <div class="score">${boxes.map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('')}</div>
+    ${tips.map(t=>`<p class="tip">${t}</p>`).join('')}
+  </div>`});
+
+/* Kreuzworträtsel-Auflösung: jedes Enter deckt das nächste Wort auf */
+const xwCells=w=>[...w.a].map((ch,i)=>({r:w.d==='v'?w.r+i:w.r,c:w.d==='v'?w.c:w.c+i,ch}));
+const xwSlide=()=>{
+  const nums={};XW.words.forEach(w=>{nums[w.r+','+w.c]=w.n});
+  const seen=new Set();let cells='';
+  XW.words.forEach(w=>xwCells(w).forEach(({r,c})=>{
+    const k=r+','+c;if(seen.has(k))return;seen.add(k);
+    cells+=`<div class="xc" data-k="${k}" style="grid-area:${r+1}/${c+1}">${nums[k]?`<i>${nums[k]}</i>`:''}<b></b></div>`;
+  }));
+  return {cls:'s-xw',hud:'Auflösung · Level 3',steps:XW.words.length+1,html:`
+    <div class="xw" style="--R:${XW.rows};--C:${XW.cols}">${cells}</div>
+    <div class="xp">
+      <p class="kick xk">Kreuzworträtsel</p>
+      <p class="body xq">${XW.words.length} Fragen – mit jedem Enter wird ein Wort aufgedeckt.</p>
+      <p class="xa"></p>
+      <ol class="xl">${XW.words.map(w=>`<li><span class="no">${pad(w.n)}</span> <span class="xs">?</span></li>`).join('')}</ol>
+    </div>`,
+    step:(el,s,dir,ent)=>{
+      const map={};$$('.xc',el).forEach(x=>{x.classList.remove('hot','pop');$('b',x).textContent='';map[x.dataset.k]=x});
+      XW.words.slice(0,s).forEach((w,j)=>xwCells(w).forEach(({r,c,ch},i)=>{
+        const x=map[r+','+c];$('b',x).textContent=ch;
+        if(j===s-1){x.classList.add('hot');if(dir>0&&!ent){x.style.setProperty('--j',i);x.classList.add('pop')}}
+      }));
+      $$('.xl li',el).forEach((li,j)=>{li.classList.toggle('done',j<s);li.classList.toggle('now',j===s-1);$('.xs',li).textContent=j<s?XW.words[j].a:'?'});
+      const w=XW.words[s-1],k=$('.xk',el),q=$('.xq',el),a=$('.xa',el);
+      a.classList.remove('cur');
+      if(!w){k.textContent='Kreuzworträtsel';q.textContent=`${XW.words.length} Fragen – mit jedem Enter wird ein Wort aufgedeckt.`;a.textContent='';hR.textContent='';return}
+      hR.textContent=`Wort ${pad(s)}/${XW.words.length}`;
+      k.textContent=`Frage ${pad(w.n)} · ${w.d==='h'?'waagerecht':'senkrecht'}`;q.textContent=w.q;
+      if(dir>0&&!ent){a.textContent='';SFX.reveal();burstFrom($('.hot',el));typeOut(a,w.a,400);return 1}
+      a.textContent=w.a;
+    }};
+};
+const loading=(n,txt)=>({cls:'s-end',hud:`Level ${n}`,html:`
+  <h2 class="title">${letters('Level '+n)}</h2>
+  <p class="body">${txt}</p>
+  <div class="ld"><p class="kick blink">Level ${n} lädt …</p><div class="lbar"><b></b></div></div>`});
+const divider=(n,name,c)=>({cls:'s-div',hud:`Auflösung · Level ${n}`,html:`
+  <p class="kick">Auflösung</p>
+  <h2 class="title">${letters('Level '+n)}</h2>
+  ${rec(c,48)}
+  <p class="hd2">${name}</p>`});
+const info=g=>`<div class="info">
+  <p class="lbl">Titel</p><h2 class="ti"></h2>
+  <p class="lbl">Künstler</p><p class="ar"></p>
+  <div class="chips" data-step="1"><span>Titel +1</span><span>Künstler +½</span><span class="yr">Jahr ${g.y}</span></div>
+</div>`;
+const reveal=(g,i)=>(el,s,dir,ent)=>{
+  const ti=$('.ti',el),ar=$('.ar',el),q=$('.q1',el);
+  el.classList.toggle('open',s>0);ti.classList.toggle('q',!s);ar.classList.toggle('q',!s);
+  ti.classList.remove('cur');ar.classList.remove('cur');
+  if(!s){ti.textContent='? ? ? ? ?';ar.textContent='? ? ?';if(q)q.textContent='?';return}
+  if(q)q.textContent=pad(i+1);
+  if(dir>0&&!ent){ti.textContent='';ar.textContent='';SFX.reveal();burstFrom($('.disc,.bub',el));typeOut(ti,g.t,550,()=>typeOut(ar,g.a,60));return 1}
+  ti.textContent=g.t;ar.textContent=g.a;
+};
+const list=(title,hud,items,extra)=>({cls:'s-tl',hud,html:`
+  <h2 class="hd">${title}</h2>
+  <ol class="tl">${items.map((g,i)=>`<li style="--i:${i}"><span class="no">${pad(i+1)}</span><span class="t">${g.t}</span><span class="yr">${g.y}</span><span class="a">${g.a}</span>${extra?`<span class="emi">${extra(g)}</span>`:''}</li>`).join('')}</ol>`});
+
+/* =========================================================
+   ABLAUF
+   ========================================================= */
 const S=[
   {cls:'s-start',hud:'Insert coin',right:'Credit 01',html:`
     ${rec(['#ff4d5e','#ffd23f'],64)}
     <div class="st">
-      <p class="kick">Player 1 · Player 2 · Player 3 …</p>
-      <h1 class="title">${letters('Willkommen zum Musikquiz!')}</h1>
-      <p class="body">Ohren auf, Handys weg – gleich läuft die erste Platte.</p>
+      <p class="kick">AMB Ingvaeonia präsentiert</p>
+      <h1 class="title">${letters('Musikquiz im WS 26/27')}</h1>
+      <p class="body">Herzlich willkommen! Ohren auf, Handys weg – gleich läuft die erste Platte.</p>
       <p class="press blink">Press Enter to start</p>
     </div>`},
 
@@ -304,69 +469,59 @@ const S=[
     <div class="rules">${RULES.map((r,i)=>`<div class="rule" data-step="${i}"><div class="ico">${spr(r.i)}</div><div><h3>${r.h}</h3><p>${r.t}</p></div></div>`).join('')}</div>`,
     step:(el,s,dir,ent)=>{if(dir>0&&!ent){SFX.power();return 1}}},
 
-  {cls:'s-lvl',hud:'Level 1 · Songintros',html:`
-    <div class="lv">
-      <p class="kick">Kategorie 1</p>
-      <h2 class="lvno">Level 1</h2>
-      ${rec(['#43d9e8','#ff4d5e'],56)}
-    </div>
-    <div class="lr">
-      <h3>Songintros</h3>
-      <p class="body">Wir spielen die Intros von 10 Songs an. Schreibt zu jeder Nummer den Titel und den Künstler auf.</p>
-      <div class="score">
-        <div><b>1</b><span>Punkt pro Titel</span></div>
-        <div><b>½</b><span>Punkt pro Künstler</span></div>
-        <div><b>15</b><span>Punkte maximal</span></div>
-      </div>
-      <p class="tip">Nicht laut mitsingen – sonst hört die Konkurrenz mit.</p>
-    </div>`},
+  /* ----- Runde 1 ----- */
+  level(1,'Songintros','Wir spielen die Intros von 10 Songs an. Schreibt zu jeder Nummer den Titel und den Künstler auf.',['#43d9e8','#ff4d5e'],
+    ['Nicht laut mitsingen – sonst hört die Konkurrenz mit.','Aufgelöst wird erst nach Runde 3.']),
 
-  {cls:'s-play',hud:'Level 1 · Songintros',steps:SONGS.length,html:`
+  {cls:'s-play',hud:'Level 1 · Songintros',right:'Track 01–10',html:`
     <canvas class="tt" width="100" height="68"></canvas>
     <div class="pr">
-      <p class="kick">Jetzt läuft: Track</p>
-      <p class="trk"><b class="num">01</b><span class="of">/${SONGS.length}</span></p>
+      <p class="kick">Jetzt läuft</p>
+      <p class="trk"><b class="num">10</b><span class="of">Intros</span></p>
       <div class="eq">${Array.from({length:14},()=>`<i style="--d:${(.22+Math.random()*.4).toFixed(2)}s;--dl:-${Math.random().toFixed(2)}s;--lo:${60+Math.random()*30|0}%;--hi:${Math.random()*35|0}%"></i>`).join('')}</div>
-      <div class="slots">${SONGS.map((_,i)=>`<i>${pad(i+1)}</i>`).join('')}</div>
-      <p class="body dim">Hört gut hin und schreibt Titel und Künstler auf.</p>
+      <p class="body dim">Hört gut hin und schreibt zu jeder Nummer Titel und Künstler auf.</p>
     </div>`,
-    step:(el,s,dir)=>{
-      const n=$('.num',el);n.textContent=pad(s+1);n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');
-      $$('.slots i',el).forEach((x,i)=>{x.className=i<s?'done':i===s?'now':''});
-      hR.textContent=`Track ${pad(s+1)}/${SONGS.length}`;
-      if(dir>0){SFX.needle();return 1}
-    }},
+    step:(el,s,dir,ent)=>{if(dir>0&&ent){SFX.needle();return 1}}},
 
-  {cls:'s-ri',hud:'Level 1 · Auflösung',html:`
+  /* ----- Runde 2 ----- */
+  level(2,'Emoji-Songs','Jeder Song ist in Emojis versteckt. Erratet aus den Bildern Titel und Künstler.',['#ff7ac8','#ffd23f'],
+    ['Aufgelöst wird erst nach Runde 3.']),
+
+  ...EMOJIS.map((g,i)=>({cls:'s-emo',hud:'Level 2 · Emoji-Songs',right:`Song ${pad(i+1)}/${EMOJIS.length}`,html:bubble(g,i,1),
+    step:(el,s,dir,ent)=>{if(dir>0&&ent){SFX.msg();return 1}}})),
+
+  /* ----- Runde 3 ----- */
+  level(3,'Kreuzworträtsel','Dreht euer Blatt um: 12 Fragen rund um Musik, alles im Kreuzworträtsel.',['#7be35b','#43d9e8'],
+    ['Danach gibt es die Auflösung für alle drei Runden.'],[['12','Fragen'],['7','waagerecht'],['5','senkrecht']]),
+
+  /* ----- Auflösung Runde 1–3 ----- */
+  {cls:'s-ri',hud:'Auflösung',html:`
     <h2 class="title">${letters('Auflösung!')}</h2>
-    <p class="body">Stifte weg. Jetzt wird Song für Song aufgedeckt.</p>
-    <div class="minis">${SONGS.map((g,i)=>`<div style="--i:${i}">${rec(g.c,24)}<span>${pad(i+1)}</span></div>`).join('')}</div>`},
+    <p class="body">Stifte weg. Jetzt wird aufgedeckt – Runde für Runde, Song für Song.</p>
+    <div class="score">
+      <div style="--i:0"><b>1</b><span>Songintros</span></div>
+      <div style="--i:1"><b>2</b><span>Emoji-Songs</span></div>
+      <div style="--i:2"><b>3</b><span>Kreuzworträtsel</span></div>
+    </div>`},
 
-  ...SONGS.map((g,i)=>({cls:'s-rev',hud:'Level 1 · Auflösung',right:`Song ${pad(i+1)}/${SONGS.length}`,steps:2,html:`
+  divider(1,'Songintros',['#43d9e8','#ff4d5e']),
+  ...SONGS.map((g,i)=>({cls:'s-rev',hud:'Auflösung · Level 1',right:`Song ${pad(i+1)}/${SONGS.length}`,steps:2,html:`
     <div class="disc">${rec(g.c,60)}<div class="slv" style="--sc:${g.c[0]}"><b class="q1">?</b><span>Track ${pad(i+1)}</span></div></div>
-    <div class="info">
-      <p class="lbl">Titel</p><h2 class="ti"></h2>
-      <p class="lbl">Künstler</p><p class="ar"></p>
-      <div class="chips" data-step="1"><span>Titel +1</span><span>Künstler +½</span><span class="yr">Jahr ${g.y}</span></div>
-    </div>`,
-    step:(el,s,dir,ent)=>{
-      const ti=$('.ti',el),ar=$('.ar',el),q=$('.q1',el);
-      el.classList.toggle('open',s>0);ti.classList.toggle('q',!s);ar.classList.toggle('q',!s);
-      ti.classList.remove('cur');ar.classList.remove('cur');
-      if(!s){ti.textContent='? ? ? ? ?';ar.textContent='? ? ?';q.textContent='?';return}
-      q.textContent=pad(i+1);
-      if(dir>0&&!ent){ti.textContent='';ar.textContent='';SFX.reveal();burstFrom($('.disc',el));typeOut(ti,g.t,550,()=>typeOut(ar,g.a,60));return 1}
-      ti.textContent=g.t;ar.textContent=g.a;
-    }})),
+    ${info(g)}`,step:reveal(g,i)})),
+  list('Songintros','Auflösung · Level 1',SONGS),
 
-  {cls:'s-tl',hud:'Level 1 · Tracklist',html:`
-    <h2 class="hd">Tracklist</h2>
-    <ol class="tl">${SONGS.map((g,i)=>`<li style="--i:${i}"><span class="no">${pad(i+1)}</span><span class="t">${g.t}</span><span class="yr">${g.y}</span><span class="a">${g.a}</span></li>`).join('')}</ol>`},
+  divider(2,'Emoji-Songs',['#ff7ac8','#ffd23f']),
+  ...EMOJIS.map((g,i)=>({cls:'s-rev s-erev',hud:'Auflösung · Level 2',right:`Song ${pad(i+1)}/${EMOJIS.length}`,steps:2,html:bubble(g,i,0)+info(g),step:reveal(g,i)})),
+  list('Emoji-Songs','Auflösung · Level 2',EMOJIS,g=>emoInline(g.e)),
 
-  {cls:'s-end',hud:'Level 1 · Geschafft',html:`
-    <h2 class="title">${letters('Level 1 geschafft!')}</h2>
-    <p class="body">Zeit zum Punktezählen: 1 Punkt pro Titel, ½ Punkt pro Künstler.</p>
-    <div class="ld"><p class="kick blink">Level 2 lädt …</p><div class="lbar"><b></b></div></div>`,
+  divider(3,'Kreuzworträtsel',['#7be35b','#43d9e8']),
+  xwSlide(),
+
+  {cls:'s-end',hud:'Zwischenstand',html:`
+    <p class="kick">AMB Ingvaeonia · Musikquiz im WS 26/27</p>
+    <h2 class="title">${letters('Zwischenstand!')}</h2>
+    <p class="body">Zeit zum Punktezählen – Runde 1 bis 3 sind durch.</p>
+    <div class="ld"><p class="kick blink">Nächstes Level lädt …</p><div class="lbar"><b></b></div></div>`,
     step:(el,s,dir,ent)=>{if(ent&&dir>0){SFX.fanfare();confetti();return 1}}}
 ];
 
@@ -377,6 +532,10 @@ $('#kPrev').innerHTML=spr('left');
 $('#bg').innerHTML=Array.from({length:9},(_,i)=>spr('note','spr',{y:['y','c','p','g','o'][i%5]}).replace('<svg ',`<svg style="--x:${(i*11+Math.random()*6).toFixed(1)}%;--d:${16+Math.random()*12|0}s;--dl:-${Math.random()*24|0}s" `)).join('');
 stage.innerHTML=S.map(s=>`<section class="slide ${s.cls}" aria-label="${s.hud}">${s.html}</section>`).join('');
 $$('.slide',stage).forEach((el,i)=>{S[i].el=el;S[i].steps=S[i].steps||1});
+/* Falls ein Emoji-Bild fehlt: Emoji als Text anzeigen */
+$$('img.e,img.ei',stage).forEach(im=>im.addEventListener('error',()=>{
+  const t=document.createElement('span');t.className=im.className+' et';t.style.cssText=im.style.cssText;t.textContent=im.dataset.g;im.replaceWith(t);
+}));
 
 /* ---------- Pixel-Schallplatten & Plattenspieler ---------- */
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
