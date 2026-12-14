@@ -65,6 +65,9 @@ ol b{white-space:nowrap}
   <header><b>AMB Ingvaeonia · Musikquiz im WS 26/27</b><div class="small-team">Teamname:<i></i></div></header>
   <h2 style="margin-top:5mm">Kategorie 4 – Aus aller Welt <small>Punkte: ________</small></h2>
   <table id="t4"><thead><tr><th></th><th>Land</th><th>Interpret</th></tr></thead><tbody></tbody></table>
+
+  <h2>Kategorie 5 – Rückwärts <small>Punkte: ________</small></h2>
+  <table id="t5"><thead><tr><th></th><th>Titel</th><th>Interpret</th></tr></thead><tbody></tbody></table>
 </section>
 
 <script>
@@ -87,6 +90,7 @@ const rows=n=>Array.from({length:n},(_,i)=>`<tr><td>${i+1}</td><td></td><td></td
 document.querySelector('#t1 tbody').innerHTML=rows(10);
 document.querySelector('#t2 tbody').innerHTML=rows(10);
 document.querySelector('#t4 tbody').innerHTML=rows(10);
+document.querySelector('#t5 tbody').innerHTML=rows(10);
 const cells=new Map();
 XW.forEach(w=>{for(let i=0;i<w.len;i++){const r=w.d==='v'?w.r+i:w.r,c=w.d==='v'?w.c:w.c+i,k=r+','+c;if(!cells.has(k))cells.set(k,{r,c,n:''})}});
 XW.forEach(w=>{cells.get(w.r+','+w.c).n=w.n});
